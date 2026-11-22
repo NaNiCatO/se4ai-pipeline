@@ -10,7 +10,12 @@ def clean_sales(df: pd.DataFrame) -> pd.DataFrame:
       * sqft has no missing values
       * rows with an obviously wrong price (<= 10,000) are removed
     """
-    # TODO (Task 1): move the "2. clean" block from train_all.py here.
-    # TODO (Task 2): make it work for data/sales_2026_q1.csv as well
-    #                (run `pytest` to see what is expected).
-    raise NotImplementedError("clean.clean_sales: move the code from train_all.py")
+    df = df.copy()
+    # The 2026 export adds a time and UTC offset ("2026-02-23T10:30:00+07:00");
+    # ISO8601 reads both formats, and utc=True gives one consistent timezone.
+    df["sold_date"] = pd.to_datetime(df["sold_date"], format="ISO8601", utc=True)
+    df = df[df["price"] > 10_000]  # drop obvious data-entry errors (price typos)
+    # sqft is the strongest price signal, so a guessed value would be a guessed
+    # feature; the 2026 export has some blanks, and we drop those rows instead.
+    df = df.dropna(subset=["sqft"])
+    return df
